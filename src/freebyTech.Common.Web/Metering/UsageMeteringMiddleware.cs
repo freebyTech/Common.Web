@@ -1,3 +1,4 @@
+using freebyTech.Common.Metering;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
@@ -28,7 +29,7 @@ public sealed class UsageMeteringMiddleware
       return;
     }
 
-    var check = meter.Check(bucket);
+    var check = await meter.CheckAsync(bucket, context.RequestAborted);
     if (!check.Allowed)
     {
       context.Response.StatusCode = StatusCodes.Status402PaymentRequired;
@@ -47,6 +48,6 @@ public sealed class UsageMeteringMiddleware
     await _next(context);
 
     // Meter-everything: record one call for this bucket once the request has been served.
-    meter.Record(new UsageRecord(bucket));
+    await meter.RecordAsync(new UsageRecord(bucket));
   }
 }
